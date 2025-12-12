@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>✅ Đã Sửa: Cập nhật ngày nhận (sl: 0→1)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #28a745;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .meta {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #28a745;
+        }
+        .section h2 {
+            color: #2a5298;
+            margin-bottom: 15px;
+        }
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 15px 0;
+        }
+        .keyword { color: #c678dd; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .variable { color: #e06c75; }
+        .function { color: #61afef; }
+        .alert {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        table tr:hover td {
+            background: #f1f3f5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .badge-success { background: #28a745; color: white; }
+        .badge-danger { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ Đã Sửa Thành Công!</h1>
+        <div class="meta">
+            <strong>File:</strong> classes/bhld_ctctu.php | <strong>Function:</strong> Row_Updating() | <strong>Lines:</strong> 1172-1210<br>
+            <strong>Ngày sửa:</strong> 06/11/2025
+        </div>
+
+        <div class="section">
+            <h2>🐛 Vấn Đề Gốc</h2>
+            <p><strong>Hiện tượng:</strong> Khi user cập nhật <code>sl</code> từ 0 → 1 (nhân viên nhận thiết bị):</p>
+            <ul style="margin-left: 30px;">
+                <li>✅ Chứng từ kỳ sau được tạo thành công</li>
+                <li>❌ <code>ngnhan</code> (ngày nhận) vẫn là '1911-11-11'</li>
+                <li>❌ <code>ngnhantt</code> (ngày hẹn trả) vẫn là '1911-11-11'</li>
+            </ul>
+            
+            <p style="margin-top: 15px;"><strong>Nguyên nhân:</strong></p>
+            <p>Code cập nhật ngày nhận bị đặt <strong>BÊN TRONG</strong> điều kiện:</p>
+            <div class="code-block">
+<span class="keyword">if</span>(<span class="function">isset</span>(<span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]) && <span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]!=<span class="string">''</span>) {
+    <span class="variable">$rsnew</span>[<span class="string">'ngnhan'</span>] = ...;  <span class="comment">// Chỉ chạy nếu session tồn tại!</span>
+}
+            </div>
+            <p>→ Nếu form không set <code>$_SESSION['ngaynhan']</code> → Code không chạy → Ngày không được cập nhật</p>
+        </div>
+
+        <div class="section">
+            <h2>✅ Giải Pháp Đã Áp Dụng</h2>
+            <p><strong>Tách logic thành 2 phần:</strong></p>
+            <ol style="margin-left: 30px;">
+                <li><strong>Phần 1 (luôn chạy):</strong> Cập nhật ngày nhận cho record hiện tại</li>
+                <li><strong>Phần 2 (tùy điều kiện):</strong> Tạo chứng từ kỳ sau</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>📝 Code Sau Khi Sửa</h2>
+            <div class="code-block">
+<span class="keyword">else</span>  <span class="comment">// truong hop sửa từ 0 thanh 1</span>
+{
+    <span class="comment">// 1. CẬP NHẬT NGÀY NHẬN CHO RECORD HIỆN TẠI (luôn chạy, không phụ thuộc session)</span>
+    <span class="variable">$ngaynhan</span> = <span class="variable">$rs</span>[<span class="string">'ngct'</span>];  <span class="comment">// Lấy ngày từ master record</span>
+    <span class="variable">$ngnhantt</span> = <span class="function">date</span>(<span class="string">'Y-m-d'</span>, <span class="function">strtotime</span>(<span class="variable">$ngaynhan</span>.<span class="string">' + '</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">' month'</span>));
+    
+    <span class="variable">$rsnew</span>[<span class="string">'ngnhan'</span>] = <span class="variable">$ngaynhan</span>;
+    <span class="variable">$rsnew</span>[<span class="string">'ngnhantt'</span>] = <span class="variable">$ngnhantt</span>;
+    
+    <span class="comment">// 2. TẠO CHỨNG TỪ KỲ SAU (dùng ngày từ session nếu có, không thì dùng ngày master)</span>
+    <span class="keyword">if</span>(<span class="function">isset</span>(<span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]) && <span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]!=<span class="string">''</span>) {
+        <span class="comment">// Convert session date: dd/mm/yyyy → yyyy-mm-dd</span>
+        <span class="variable">$ngaytemp</span>=<span class="function">explode</span>(<span class="string">'/'</span>, <span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]);
+        <span class="variable">$ngaynhan_future</span>=<span class="variable">$ngaytemp</span>[<span class="number">2</span>].<span class="string">'-'</span>.<span class="variable">$ngaytemp</span>[<span class="number">1</span>].<span class="string">'-'</span>.<span class="variable">$ngaytemp</span>[<span class="number">0</span>];
+    } <span class="keyword">else</span> {
+        <span class="comment">// Nếu không có session, dùng ngày từ master</span>
+        <span class="variable">$ngaynhan_future</span> = <span class="variable">$rs</span>[<span class="string">'ngct'</span>];
+    }
+    
+    <span class="comment">// INSERT master record cho kỳ kế tiếp</span>
+    <span class="variable">$sql</span>=<span class="string">"INSERT IGNORE INTO `bhld_ctu`(...) VALUES(...)"</span>;
+    <span class="function">Execute</span>(<span class="variable">$sql</span>);
+    
+    <span class="comment">// INSERT detail record cho kỳ kế tiếp (sl=0, chưa nhận)</span>
+    <span class="variable">$sql</span>=<span class="string">"INSERT INTO `bhld_ctctu`(...) VALUES(...)"</span>;
+    <span class="function">Execute</span>(<span class="variable">$sql</span>);
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔄 Thay Đổi Chi Tiết</h2>
+            <table>
+                <tr>
+                    <th style="width: 30%;">Khía cạnh</th>
+                    <th>Trước</th>
+                    <th>Sau</th>
+                </tr>
+                <tr>
+                    <td><strong>Cập nhật ngnhan</strong></td>
+                    <td>
+                        <span class="badge badge-danger">Bên trong if(session)</span><br>
+                        → Không chạy nếu thiếu session
+                    </td>
+                    <td>
+                        <span class="badge badge-success">Bên ngoài if</span><br>
+                        → Luôn chạy
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Nguồn ngày nhận</strong></td>
+                    <td>$rs['ngct'] (nếu có session)</td>
+                    <td>$rs['ngct'] (luôn luôn)</td>
+                </tr>
+                <tr>
+                    <td><strong>Tính ngnhantt</strong></td>
+                    <td>strtotime($rs['ngct'].' + '...)</td>
+                    <td>strtotime($ngaynhan.' + '...)</td>
+                </tr>
+                <tr>
+                    <td><strong>Tạo chứng từ kỳ sau</strong></td>
+                    <td>Chỉ khi có session</td>
+                    <td>Luôn tạo (dùng ngày từ session hoặc master)</td>
+                </tr>
+                <tr>
+                    <td><strong>Biến $ngaynhan_future</strong></td>
+                    <td>Không tồn tại</td>
+                    <td>Mới thêm - lưu ngày cho INSERT kỳ sau</td>
+                </tr>
+                <tr>
+                    <td><strong>Quotes cho manv</strong></td>
+                    <td>❌ Thiếu: VALUES(...,$rs['manv'],...</td>
+                    <td>✅ Đã thêm: VALUES(...,'".$rs['manv']."',...</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>🧪 Kịch Bản Test</h2>
+            
+            <h3>Scenario 1: Không có session</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Giá trị ban đầu</th>
+                    <th>Sau khi update</th>
+                    <th>Ghi chú</th>
+                </tr>
+                <tr>
+                    <td>sl</td>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>User thay đổi</td>
+                </tr>
+                <tr>
+                    <td>ngnhan</td>
+                    <td>'1911-11-11'</td>
+                    <td>'2024-11-15'</td>
+                    <td>Từ $rs['ngct']</td>
+                </tr>
+                <tr>
+                    <td>ngnhantt</td>
+                    <td>'1911-11-11'</td>
+                    <td>'2025-02-15'</td>
+                    <td>ngnhan + 3 tháng (dmtg=3)</td>
+                </tr>
+                <tr>
+                    <td>Chứng từ kỳ sau</td>
+                    <td>Không tồn tại</td>
+                    <td>Được tạo</td>
+                    <td>mact = '2025-02-PB01-13619'</td>
+                </tr>
+            </table>
+            
+            <h3>Scenario 2: Có session = '20/11/2024'</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Giá trị</th>
+                    <th>Ghi chú</th>
+                </tr>
+                <tr>
+                    <td>ngnhan (kỳ hiện tại)</td>
+                    <td>'2024-11-15'</td>
+                    <td>Vẫn dùng $rs['ngct']</td>
+                </tr>
+                <tr>
+                    <td>ngnhantt (kỳ hiện tại)</td>
+                    <td>'2025-02-15'</td>
+                    <td>ngnhan + 3 tháng</td>
+                </tr>
+                <tr>
+                    <td>mact kỳ sau</td>
+                    <td>'2025-02-PB01-13619'</td>
+                    <td>Dùng '2024-11-20' từ session + 3 tháng</td>
+                </tr>
+                <tr>
+                    <td>ngct kỳ sau</td>
+                    <td>'2025-02-20'</td>
+                    <td>Session date + 3 tháng</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>💡 Lợi Ích Của Fix</h2>
+            <ul style="margin-left: 30px;">
+                <li>✅ <strong>Ngày nhận luôn được cập nhật</strong> - Không phụ thuộc session</li>
+                <li>✅ <strong>Logic rõ ràng hơn</strong> - Tách riêng cập nhật ngày vs tạo chứng từ kỳ sau</li>
+                <li>✅ <strong>Dữ liệu chính xác</strong> - Dùng ngày từ master record (bhld_ctu)</li>
+                <li>✅ <strong>Linh hoạt hơn</strong> - Có thể tạo chứng từ kỳ sau với/không session</li>
+                <li>✅ <strong>Tránh SQL error</strong> - Đã thêm quotes cho manv (fix cho '07-DVL')</li>
+            </ul>
+        </div>
+
+        <div class="alert alert-success">
+            <h3 style="margin-top: 0;">✅ Kết Luận</h3>
+            <p><strong>Vấn đề đã được sửa!</strong> Bây giờ khi user cập nhật sl từ 0 → 1:</p>
+            <ul style="margin: 10px 0 0 30px;">
+                <li>Ngày nhận (ngnhan) sẽ được set = ngày chứng từ master</li>
+                <li>Ngày hẹn trả (ngnhantt) = ngày nhận + định mức thời gian (dmtg)</li>
+                <li>Chứng từ kỳ sau vẫn được tạo như bình thường</li>
+                <li>Không còn phụ thuộc vào session 'ngaynhan'</li>
+            </ul>
+        </div>
+
+        <div class="alert alert-warning">
+            <h3 style="margin-top: 0;">⚠️ Lưu Ý Khi Test</h3>
+            <ul style="margin: 10px 0 0 30px;">
+                <li>Test với nhiều trường hợp: có/không session</li>
+                <li>Verify dữ liệu trong DB sau khi update</li>
+                <li>Kiểm tra cả master (bhld_ctu) và detail (bhld_ctctu)</li>
+                <li>Test với manv dạng số (13619) và ký tự (07-DVL)</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

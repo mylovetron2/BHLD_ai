@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>🔧 Fixed: SQL Error "Unknown column 'DV'"</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #dc3545;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .meta {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #dc3545;
+        }
+        .section h2 {
+            color: #c62828;
+            margin-bottom: 15px;
+        }
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+        .keyword { color: #c678dd; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .variable { color: #e06c75; }
+        .function { color: #61afef; }
+        .number { color: #d19a66; }
+        .error { color: #ff6b6b; font-weight: bold; }
+        .alert {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .alert-success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        table th {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        table tr:hover td {
+            background: #f1f3f5;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .comparison-item {
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid;
+        }
+        .comparison-before {
+            background: #fee;
+            border-color: #dc3545;
+        }
+        .comparison-after {
+            background: #efe;
+            border-color: #28a745;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .highlight-error {
+            background: #ffcdd2;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            border: 1px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Fixed: SQL Error "Unknown column 'DV'"</h1>
+        <div class="meta">
+            <strong>Error:</strong> Unknown column 'DV' in 'field list' (1054)<br>
+            <strong>File:</strong> classes/bhld_ctctu.php | <strong>Function:</strong> Row_Updating()<br>
+            <strong>Ngày fix:</strong> 07/11/2025
+        </div>
+
+        <div class="section">
+            <h2>❌ Lỗi SQL</h2>
+            <div class="alert alert-danger">
+                <h3 style="margin-top: 0;">🔴 Error Message:</h3>
+                <pre style="margin: 10px 0; font-family: 'Courier New', monospace;">Failed to execute SQL. Error: Unknown column 'DV' in 'field list' (1054)</pre>
+            </div>
+            
+            <h3>Tại sao lại tìm column 'DV'?</h3>
+            <p>Khi <code>manv = '07-DVL'</code>, code tạo SQL như sau:</p>
+            <div class="code-block">
+<span class="function">LPAD</span>(<span class="error">07-DVL</span>, <span class="number">5</span>, <span class="number">0</span>)
+            </div>
+            
+            <p style="margin-top: 15px;"><strong>MySQL parse như sau:</strong></p>
+            <ol style="margin-left: 30px;">
+                <li><code>07-DVL</code> → Không có quotes → MySQL hiểu là <strong>expression</strong></li>
+                <li><code>07 - DVL</code> → Phép trừ: số <code>07</code> trừ đi <code>DVL</code></li>
+                <li><code>DVL</code> không phải số → MySQL tìm <strong>column/variable</strong> tên <code>DVL</code></li>
+                <li>Không tìm thấy column → Parse tiếp: <code>DV</code> (vì còn <code>-L</code> phía sau)</li>
+                <li>Không tìm thấy column <code>DV</code> → <strong>ERROR: Unknown column 'DV'</strong></li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Root Cause</h2>
+            <p><strong>Vấn đề:</strong> Trong CONCAT/LPAD, giá trị <code>$rs['manv']</code> <strong>KHÔNG ĐƯỢC QUOTED</strong></p>
+            
+            <h3>3 vị trí bị lỗi trong bhld_ctctu.php:</h3>
+            <table>
+                <tr>
+                    <th>Vị trí</th>
+                    <th>Query Type</th>
+                    <th>Line</th>
+                    <th>Code Sai</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>DELETE</td>
+                    <td>~1162</td>
+                    <td><code>LPAD(".$rs['manv'].",5,0)</code></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>INSERT master</td>
+                    <td>~1193</td>
+                    <td><code>LPAD(".$rs['manv'].",5,0)</code></td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>INSERT detail</td>
+                    <td>~1202</td>
+                    <td><code>LPAD(".$rs['manv'].",5,0)</code></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📝 Chi Tiết Từng Fix</h2>
+            
+            <h3>Fix #1: DELETE query (Line ~1162) - Trường hợp sl: 1→0</h3>
+            <div class="comparison">
+                <div class="comparison-item comparison-before">
+                    <h4>❌ Trước (SAI)</h4>
+                    <div class="code-block">
+<span class="variable">$sql</span>=<span class="string">"DELETE FROM `bhld_ctctu` 
+WHERE mact=CONCAT(
+    date_format(DATE_ADD(...)),
+    '-','"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"',
+    '-',<span class="function">LPAD</span>(<span class="error">".$rs['manv']."</span>,<span class="number">5</span>,<span class="number">0</span>)
+) AND mavt="</span>.<span class="variable">$rsold</span>[<span class="string">'mavt'</span>];
+                    </div>
+                    <p style="margin-top: 10px; color: #dc3545;">
+                        <strong>Kết quả SQL nếu manv='07-DVL':</strong><br>
+                        <code>...LPAD(07-DVL,5,0)...</code> → ERROR
+                    </p>
+                </div>
+                
+                <div class="comparison-item comparison-after">
+                    <h4>✅ Sau (ĐÚNG)</h4>
+                    <div class="code-block">
+<span class="variable">$sql</span>=<span class="string">"DELETE FROM `bhld_ctctu` 
+WHERE mact=CONCAT(
+    date_format(DATE_ADD(...)),
+    '-','"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"',
+    '-',<span class="function">LPAD</span>(<span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">"'</span>,<span class="number">5</span>,<span class="number">0</span>)
+) AND mavt="</span>.<span class="variable">$rsold</span>[<span class="string">'mavt'</span>];
+                    </div>
+                    <p style="margin-top: 10px; color: #28a745;">
+                        <strong>Kết quả SQL nếu manv='07-DVL':</strong><br>
+                        <code>...LPAD('07-DVL',5,0)...</code> → ✅ OK
+                    </p>
+                </div>
+            </div>
+            
+            <h3>Fix #2: INSERT master (Line ~1193) - Trường hợp sl: 0→1</h3>
+            <div class="comparison">
+                <div class="comparison-item comparison-before">
+                    <h4>❌ Trước</h4>
+                    <div class="code-block">
+<span class="variable">$sql</span>=<span class="string">"INSERT IGNORE INTO `bhld_ctu`(...)
+VALUES(
+    CONCAT(
+        date_format(DATE_ADD(...)),
+        '-','"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"',
+        '-',<span class="function">LPAD</span>(<span class="error">".$rs['manv']."</span>,<span class="number">5</span>,<span class="number">0</span>)
+    ),
+    ...
+)"</span>;
+                    </div>
+                </div>
+                
+                <div class="comparison-item comparison-after">
+                    <h4>✅ Sau</h4>
+                    <div class="code-block">
+<span class="variable">$sql</span>=<span class="string">"INSERT IGNORE INTO `bhld_ctu`(...)
+VALUES(
+    CONCAT(
+        date_format(DATE_ADD(...)),
+        '-','"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"',
+        '-',<span class="function">LPAD</span>(<span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">"'</span>,<span class="number">5</span>,<span class="number">0</span>)
+    ),
+    ...
+)"</span>;
+                    </div>
+                </div>
+            </div>
+            
+            <h3>Fix #3: INSERT detail (Line ~1202) - Trường hợp sl: 0→1</h3>
+            <div class="comparison">
+                <div class="comparison-item comparison-before">
+                    <h4>❌ Trước</h4>
+                    <div class="code-block">
+<span class="variable">$sql</span>=<span class="string">"INSERT INTO `bhld_ctctu`(...)
+VALUES(
+    CONCAT(...,<span class="function">LPAD</span>(<span class="error">".$rs['manv']."</span>,<span class="number">5</span>,<span class="number">0</span>)),
+    ...
+)"</span>;
+                    </div>
+                </div>
+                
+                <div class="comparison-item comparison-after">
+                    <h4>✅ Sau</h4>
+                    <div class="code-block">
+<span class="variable">$sql</span>=<span class="string">"INSERT INTO `bhld_ctctu`(...)
+VALUES(
+    CONCAT(...,<span class="function">LPAD</span>(<span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">"'</span>,<span class="number">5</span>,<span class="number">0</span>)),
+    ...
+)"</span>;
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>💡 Giải Thích Chi Tiết</h2>
+            
+            <h3>Tại sao cần quotes trong LPAD?</h3>
+            <table>
+                <tr>
+                    <th>manv</th>
+                    <th>LPAD(".$rs['manv'].",5,0)</th>
+                    <th>SQL thực tế</th>
+                    <th>Kết quả</th>
+                </tr>
+                <tr>
+                    <td>'13619'</td>
+                    <td>❌ Không quotes</td>
+                    <td><code>LPAD(13619,5,0)</code></td>
+                    <td>✅ OK (may mắn vì toàn số)</td>
+                </tr>
+                <tr>
+                    <td>'07-DVL'</td>
+                    <td>❌ Không quotes</td>
+                    <td><code>LPAD(07-DVL,5,0)</code></td>
+                    <td>❌ ERROR: Unknown column 'DV'</td>
+                </tr>
+                <tr>
+                    <td>'NV001'</td>
+                    <td>❌ Không quotes</td>
+                    <td><code>LPAD(NV001,5,0)</code></td>
+                    <td>❌ ERROR: Unknown column 'NV'</td>
+                </tr>
+                <tr>
+                    <td>'07-DVL'</td>
+                    <td>✅ Có quotes</td>
+                    <td><code>LPAD('07-DVL',5,0)</code></td>
+                    <td>✅ OK → '07-DVL' (string)</td>
+                </tr>
+            </table>
+            
+            <div class="alert alert-info">
+                <h3 style="margin-top: 0;">📚 Quy tắc SQL:</h3>
+                <p><strong>String literals PHẢI được quote:</strong></p>
+                <ul style="margin: 10px 0 0 30px;">
+                    <li>✅ <code>LPAD('07-DVL', 5, 0)</code> - Đúng</li>
+                    <li>❌ <code>LPAD(07-DVL, 5, 0)</code> - Sai (MySQL hiểu là expression)</li>
+                    <li>✅ <code>WHERE manv='07-DVL'</code> - Đúng</li>
+                    <li>❌ <code>WHERE manv=07-DVL</code> - Sai</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔄 Tổng Kết Thay Đổi</h2>
+            <table>
+                <tr>
+                    <th style="width: 25%;">Vị trí</th>
+                    <th>Thay đổi</th>
+                    <th>Ảnh hưởng</th>
+                </tr>
+                <tr>
+                    <td><strong>Line ~1162</strong><br>DELETE query</td>
+                    <td>
+                        <code>LPAD(".$rs['manv'].",5,0)</code><br>
+                        → <code>LPAD('".$rs['manv']."',5,0)</code>
+                    </td>
+                    <td>Fix lỗi khi xóa chứng từ kỳ sau (sl: 1→0)</td>
+                </tr>
+                <tr>
+                    <td><strong>Line ~1193</strong><br>INSERT master</td>
+                    <td>
+                        <code>LPAD(".$rs['manv'].",5,0)</code><br>
+                        → <code>LPAD('".$rs['manv']."',5,0)</code>
+                    </td>
+                    <td>Fix lỗi khi tạo chứng từ kỳ sau (sl: 0→1)</td>
+                </tr>
+                <tr>
+                    <td><strong>Line ~1202</strong><br>INSERT detail</td>
+                    <td>
+                        <code>LPAD(".$rs['manv'].",5,0)</code><br>
+                        → <code>LPAD('".$rs['manv']."',5,0)</code>
+                    </td>
+                    <td>Fix lỗi khi tạo detail kỳ sau (sl: 0→1)</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>🧪 Test Cases</h2>
+            
+            <h3>Scenario: manv = '07-DVL, Phan Trường Giang'</h3>
+            <table>
+                <tr>
+                    <th>Bước</th>
+                    <th>Hành động</th>
+                    <th>SQL Generated</th>
+                    <th>Kết quả</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Extract manv</td>
+                    <td>$rs['manv'] = '07-DVL'</td>
+                    <td>✅</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Sửa sl: 0→1</td>
+                    <td>INSERT với LPAD('<strong>07-DVL</strong>',5,0)</td>
+                    <td>✅ OK (có quotes)</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Verify mact</td>
+                    <td>mact = '2025-02-DVL-07-DVL'</td>
+                    <td>✅ Đúng format</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Sửa sl: 1→0</td>
+                    <td>DELETE với LPAD('<strong>07-DVL</strong>',5,0)</td>
+                    <td>✅ OK (có quotes)</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="alert alert-success">
+            <h3 style="margin-top: 0;">✅ Fix Hoàn Tất!</h3>
+            <p><strong>Đã sửa 3 vị trí trong bhld_ctctu.php:</strong></p>
+            <ul style="margin: 10px 0 0 30px;">
+                <li>✅ DELETE query (sl: 1→0) - Thêm quotes cho manv trong LPAD</li>
+                <li>✅ INSERT master (sl: 0→1) - Thêm quotes cho manv trong LPAD</li>
+                <li>✅ INSERT detail (sl: 0→1) - Thêm quotes cho manv trong LPAD</li>
+            </ul>
+            <p style="margin-top: 15px;"><strong>Bây giờ code hoạt động với mọi format manv:</strong> số (13619), ký tự-số (07-DVL), chữ-số (NV001)</p>
+        </div>
+
+        <div class="alert alert-info">
+            <h3 style="margin-top: 0;">📌 Lưu Ý</h3>
+            <p>Nếu còn file khác sử dụng <code>LPAD($rs['manv'],...)</code> hoặc <code>LPAD($rsnew['manv'],...)</code> trong SQL, cần kiểm tra và thêm quotes tương tự:</p>
+            <ul style="margin: 10px 0 0 30px;">
+                <li>classes/bhld_ctu.php</li>
+                <li>classes/bhld_nhanvien.php</li>
+                <li>Các file khác có logic tương tự</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

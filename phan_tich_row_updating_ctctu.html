@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích: Row_Updating() - bhld_ctctu.php</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section h3 {
+            color: #2a5298;
+            margin: 25px 0 15px 0;
+            font-size: 1.3em;
+        }
+        
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .code-block .keyword { color: #c678dd; }
+        .code-block .string { color: #98c379; }
+        .code-block .number { color: #d19a66; }
+        .code-block .comment { color: #5c6370; font-style: italic; }
+        .code-block .function { color: #61afef; }
+        .code-block .variable { color: #e06c75; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            background: white;
+        }
+        
+        table tr:hover td {
+            background: #f1f3f5;
+        }
+        
+        .alert {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            border-color: #0c5460;
+            color: #0c5460;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            border-color: #856404;
+            color: #856404;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            border-color: #721c24;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-color: #155724;
+            color: #155724;
+        }
+        
+        .flow-diagram {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #dee2e6;
+        }
+        
+        .flow-step {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px 0;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .flow-step::after {
+            content: '⬇';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            color: #667eea;
+        }
+        
+        .flow-step:last-child::after {
+            content: '';
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        
+        .badge-primary { background: #007bff; color: white; }
+        .badge-success { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: #212529; }
+        .badge-danger { background: #dc3545; color: white; }
+        .badge-info { background: #17a2b8; color: white; }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .comparison-item {
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid;
+        }
+        
+        .comparison-before {
+            background: #fee;
+            border-color: #dc3545;
+        }
+        
+        .comparison-after {
+            background: #efe;
+            border-color: #28a745;
+        }
+        
+        .icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Phân Tích Chi Tiết: Row_Updating()</h1>
+            <p>Function xử lý cập nhật chi tiết chứng từ trong <strong>bhld_ctctu.php</strong></p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Ngày: 06/11/2025 | File: classes/bhld_ctctu.php | Lines: ~1130-1200</p>
+        </div>
+        
+        <div class="content">
+            <!-- MỤC ĐÍCH -->
+            <div class="section">
+                <h2><span class="icon">🎯</span>Mục Đích Function</h2>
+                <p><strong>Row_Updating()</strong> được trigger khi user cập nhật một dòng chi tiết chứng từ (bhld_ctctu). Function này có nhiệm vụ:</p>
+                <ul style="margin-left: 30px; margin-top: 15px;">
+                    <li>✅ <strong>Tự động tạo chứng từ kỳ kế tiếp</strong> khi nhân viên nhận thiết bị (sl thay đổi từ 0 → 1)</li>
+                    <li>✅ <strong>Xóa chứng từ kỳ kế tiếp</strong> khi nhân viên trả lại thiết bị (sl thay đổi từ 1 → 0)</li>
+                    <li>✅ <strong>Cập nhật ngày nhận/ngày hẹn trả</strong> dựa trên định mức thời gian (dmtg)</li>
+                </ul>
+            </div>
+
+            <!-- QUERY ĐẦU TIÊN -->
+            <div class="section">
+                <h2><span class="icon">📊</span>Query Lấy Thông Tin Master</h2>
+                
+                <h3>Code hiện tại:</h3>
+                <div class="code-block">
+<span class="variable">$rs</span> = <span class="function">ExecuteRow</span>(<span class="string">"SELECT LPAD(manv,5,0) as manv,mact,madm,mapb,ghichu,ngct,Date_Format(ngct,'%Y-%m-%d') as thang 
+FROM bhld_ctu 
+WHERE mact='"</span>.<span class="variable">$rsold</span>[<span class="string">'mact'</span>].<span class="string">"'"</span>);
+                </div>
+                
+                <h3>Phân tích:</h3>
+                <table>
+                    <tr>
+                        <th style="width: 200px;">Thành phần</th>
+                        <th>Giải thích</th>
+                        <th>Ví dụ kết quả</th>
+                    </tr>
+                    <tr>
+                        <td><code>LPAD(manv,5,0)</code></td>
+                        <td>Đệm số 0 bên trái để manv có <strong>5 ký tự</strong></td>
+                        <td>'123' → '00123'<br>'07-DVL' → '07-DVL' (giữ nguyên vì >5 ký tự)</td>
+                    </tr>
+                    <tr>
+                        <td><code>mact</code></td>
+                        <td>Mã chứng từ hiện tại</td>
+                        <td>'2024-11-PB01-00123'</td>
+                    </tr>
+                    <tr>
+                        <td><code>madm</code></td>
+                        <td>Mã định mức (group thiết bị)</td>
+                        <td>'DM001'</td>
+                    </tr>
+                    <tr>
+                        <td><code>mapb</code></td>
+                        <td>Mã phòng ban</td>
+                        <td>'PB01', 'DVL', 'KTQT'</td>
+                    </tr>
+                    <tr>
+                        <td><code>ghichu</code></td>
+                        <td>Ghi chú từ master</td>
+                        <td>'2024-11-PB01-00123' (thường trùng mact)</td>
+                    </tr>
+                    <tr>
+                        <td><code>ngct</code></td>
+                        <td>Ngày chứng từ (format MySQL)</td>
+                        <td>'2024-11-15'</td>
+                    </tr>
+                    <tr>
+                        <td><code>Date_Format(ngct,'%Y-%m-%d')</code></td>
+                        <td>Alias 'thang' - format lại ngày</td>
+                        <td>'2024-11-15' (giống ngct nhưng đảm bảo format)</td>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-warning">
+                    <strong>⚠️ VẤN ĐỀ VỚI LPAD(manv,5,0):</strong><br>
+                    - Nếu manv = '07-DVL, Phan Trường Giang' → LPAD sẽ không làm gì vì length > 5<br>
+                    - Nhưng ở query này, manv đã được lưu trong DB nên <strong>nếu đã extract trước khi lưu thì OK</strong><br>
+                    - Code cũ có thể có manv dạng '07-DVL' (6 ký tự) → LPAD không thêm số 0<br>
+                    - Code mới extract → manv sẽ là '07-DVL' hoặc '13619' → Inconsistent với logic LPAD 5 ký tự
+                </div>
+            </div>
+
+            <!-- LUỒNG XỬ LÝ -->
+            <div class="section">
+                <h2><span class="icon">🔀</span>Luồng Xử Lý - 4 Trường Hợp</h2>
+                
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <strong>Kiểm tra:</strong> So sánh <code>$rsnew['sl']</code> (giá trị mới) vs <code>$rsold['sl']</code> (giá trị cũ)
+                    </div>
+                    <div style="margin-bottom: 40px;"></div>
+                    
+                    <h3 style="color: #1e3c72; margin: 30px 0 15px 0;">📌 Trường hợp 1: sl thay đổi 1 → 0</h3>
+                    <div class="code-block">
+<span class="keyword">if</span>(<span class="variable">$rsnew</span>[<span class="string">'sl'</span>]==<span class="number">0</span> && <span class="variable">$rsold</span>[<span class="string">'sl'</span>]!=<span class="number">0</span>) {
+    <span class="variable">$rsnew</span>[<span class="string">'ngnhan'</span>] = <span class="string">'1911-11-11'</span>;     <span class="comment">// Reset ngày nhận</span>
+    <span class="variable">$rsnew</span>[<span class="string">'ngnhantt'</span>] = <span class="string">'1911-11-11'</span>;   <span class="comment">// Reset ngày hẹn trả</span>
+    
+    <span class="comment">// XÓA chứng từ kỳ kế tiếp</span>
+    <span class="variable">$sql</span> = <span class="string">"DELETE FROM `bhld_ctctu` 
+           WHERE mact=CONCAT(date_format(DATE_ADD('"</span>.<span class="variable">$rs</span>[<span class="string">'ngct'</span>].<span class="string">"',INTERVAL "</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">" MONTH),'%Y-%m'),
+                            '-','"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"','-',LPAD("</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">",5,0))
+           AND mavt="</span>.<span class="variable">$rsold</span>[<span class="string">'mavt'</span>];
+    <span class="function">Execute</span>(<span class="variable">$sql</span>);
+}
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Ý nghĩa:</strong> Nhân viên đã trả lại thiết bị → Xóa dòng tự động ở kỳ sau</p>
+                    <p><strong>Ví dụ:</strong> Kỳ hiện tại 2024-11, định mức 3 tháng → Xóa dòng ở kỳ 2025-02</p>
+                    
+                    <h3 style="color: #1e3c72; margin: 30px 0 15px 0;">📌 Trường hợp 2: sl giữ nguyên 0 → 0</h3>
+                    <div class="code-block">
+<span class="keyword">else if</span>(<span class="variable">$rsnew</span>[<span class="string">'sl'</span>]==<span class="number">0</span> && <span class="variable">$rsold</span>[<span class="string">'sl'</span>]==<span class="number">0</span>) {
+    <span class="comment">// Không làm gì</span>
+}
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Ý nghĩa:</strong> Thiết bị vẫn chưa được nhận → Không cần xử lý gì</p>
+                    
+                    <h3 style="color: #1e3c72; margin: 30px 0 15px 0;">📌 Trường hợp 3: sl giữ nguyên 1 → 1</h3>
+                    <div class="code-block">
+<span class="keyword">else if</span>(<span class="variable">$rsnew</span>[<span class="string">'sl'</span>]==<span class="number">1</span> && <span class="variable">$rsold</span>[<span class="string">'sl'</span>]==<span class="number">1</span>) {
+    <span class="comment">// Không làm gì</span>
+}
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Ý nghĩa:</strong> Thiết bị vẫn đang được sử dụng → Không cần xử lý gì</p>
+                    
+                    <h3 style="color: #1e3c72; margin: 30px 0 15px 0;">📌 Trường hợp 4: sl thay đổi 0 → 1</h3>
+                    <div class="code-block">
+<span class="keyword">else</span> {  <span class="comment">// Trường hợp sửa từ 0 thành 1</span>
+    <span class="keyword">if</span>(<span class="function">isset</span>(<span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]) && <span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]!=<span class="string">''</span>) {
+        
+        <span class="comment">// Convert ngày từ session: dd/mm/yyyy → yyyy-mm-dd</span>
+        <span class="variable">$ngaytemp</span> = <span class="function">explode</span>(<span class="string">'/'</span>, <span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]);
+        <span class="variable">$rs</span>[<span class="string">'ngct'</span>] = <span class="variable">$ngaytemp</span>[<span class="number">2</span>].<span class="string">'-'</span>.<span class="variable">$ngaytemp</span>[<span class="number">1</span>].<span class="string">'-'</span>.<span class="variable">$ngaytemp</span>[<span class="number">0</span>];
+        
+        <span class="comment">// 1. INSERT master record cho kỳ kế tiếp</span>
+        <span class="variable">$sql</span> = <span class="string">"INSERT IGNORE INTO `bhld_ctu`(...)
+               VALUES(CONCAT(date_format(DATE_ADD('"</span>.<span class="variable">$rs</span>[<span class="string">'ngct'</span>].<span class="string">"',INTERVAL "</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">" MONTH),'%Y-%m'),
+                             '-','"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"','-',LPAD("</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">",5,0)),
+                      "</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">",
+                      DATE_ADD('"</span>.<span class="variable">$rs</span>[<span class="string">'ngct'</span>].<span class="string">"',INTERVAL "</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">" MONTH),
+                      '"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"','"</span>.<span class="variable">$rs</span>[<span class="string">'ghichu'</span>].<span class="string">"','"</span>.<span class="variable">$rs</span>[<span class="string">'madm'</span>].<span class="string">"')"</span>;
+        <span class="function">Execute</span>(<span class="variable">$sql</span>);
+        
+        <span class="comment">// 2. INSERT detail record cho kỳ kế tiếp (sl=0, chưa nhận)</span>
+        <span class="variable">$sql</span> = <span class="string">"INSERT INTO `bhld_ctctu`(...)
+               VALUES(CONCAT(...), "</span>.<span class="variable">$rsold</span>[<span class="string">'mavt'</span>].<span class="string">", 0, '1911-11-11', '1911-11-11', "</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">")"</span>;
+        <span class="function">Execute</span>(<span class="variable">$sql</span>);
+        
+        <span class="comment">// 3. Cập nhật ngày nhận và ngày hẹn trả cho record hiện tại</span>
+        <span class="variable">$rsnew</span>[<span class="string">'ngnhan'</span>] = <span class="function">date</span>(<span class="string">'Y-m-d'</span>, <span class="function">strtotime</span>(<span class="variable">$rs</span>[<span class="string">'ngct'</span>]));
+        <span class="variable">$rsnew</span>[<span class="string">'ngnhantt'</span>] = <span class="function">date</span>(<span class="string">'Y-m-d'</span>, <span class="function">strtotime</span>(<span class="variable">$rs</span>[<span class="string">'ngct'</span>].<span class="string">' + '</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">' month'</span>));
+    }
+}
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Ý nghĩa:</strong> Nhân viên nhận thiết bị → Tự động tạo chứng từ kỳ sau với sl=0</p>
+                </div>
+            </div>
+
+            <!-- PHÂN TÍCH CHI TIẾT TRƯỜNG HỢP 4 -->
+            <div class="section">
+                <h2><span class="icon">🔬</span>Chi Tiết Trường Hợp 4: Nhận Thiết Bị (0 → 1)</h2>
+                
+                <h3>Bước 1: Đọc ngày nhận từ Session</h3>
+                <div class="code-block">
+<span class="variable">$ngaytemp</span> = <span class="function">explode</span>(<span class="string">'/'</span>, <span class="variable">$_SESSION</span>[<span class="string">'ngaynhan'</span>]);
+<span class="variable">$rs</span>[<span class="string">'ngct'</span>] = <span class="variable">$ngaytemp</span>[<span class="number">2</span>].<span class="string">'-'</span>.<span class="variable">$ngaytemp</span>[<span class="number">1</span>].<span class="string">'-'</span>.<span class="variable">$ngaytemp</span>[<span class="number">0</span>];
+                </div>
+                <table>
+                    <tr>
+                        <th>Input Session</th>
+                        <th>Sau explode('/')</th>
+                        <th>Kết quả $rs['ngct']</th>
+                    </tr>
+                    <tr>
+                        <td><code>'15/11/2024'</code></td>
+                        <td><code>['15', '11', '2024']</code></td>
+                        <td><code>'2024-11-15'</code></td>
+                    </tr>
+                </table>
+                
+                <h3>Bước 2: Tạo mã chứng từ cho kỳ kế tiếp</h3>
+                <div class="code-block">
+<span class="function">CONCAT</span>(
+    <span class="function">date_format</span>(<span class="function">DATE_ADD</span>(<span class="string">'2024-11-15'</span>, <span class="keyword">INTERVAL</span> <span class="number">3</span> <span class="keyword">MONTH</span>), <span class="string">'%Y-%m'</span>),
+    <span class="string">'-'</span>,
+    <span class="string">'PB01'</span>,
+    <span class="string">'-'</span>,
+    <span class="function">LPAD</span>(<span class="string">'13619'</span>, <span class="number">5</span>, <span class="number">0</span>)
+)
+                </div>
+                <p><strong>Kết quả:</strong> <span class="highlight">'2025-02-PB01-13619'</span></p>
+                
+                <table>
+                    <tr>
+                        <th>Tham số</th>
+                        <th>Giá trị</th>
+                        <th>Giải thích</th>
+                    </tr>
+                    <tr>
+                        <td><code>$rs['ngct']</code></td>
+                        <td>'2024-11-15'</td>
+                        <td>Ngày chứng từ hiện tại</td>
+                    </tr>
+                    <tr>
+                        <td><code>$rsold['dmtg']</code></td>
+                        <td>3</td>
+                        <td>Định mức thời gian (3 tháng)</td>
+                    </tr>
+                    <tr>
+                        <td><code>DATE_ADD(..., INTERVAL 3 MONTH)</code></td>
+                        <td>'2025-02-15'</td>
+                        <td>Ngày chứng từ kỳ sau</td>
+                    </tr>
+                    <tr>
+                        <td><code>date_format(..., '%Y-%m')</code></td>
+                        <td>'2025-02'</td>
+                        <td>Chỉ lấy năm-tháng</td>
+                    </tr>
+                    <tr>
+                        <td><code>LPAD($rs['manv'], 5, 0)</code></td>
+                        <td>'13619'</td>
+                        <td>Giữ nguyên (đã 5 ký tự)</td>
+                    </tr>
+                </table>
+                
+                <h3>Bước 3: INSERT master record (bhld_ctu)</h3>
+                <div class="code-block">
+<span class="keyword">INSERT IGNORE INTO</span> <span class="string">`bhld_ctu`</span>(<span class="string">`mact`</span>, <span class="string">`manv`</span>, <span class="string">`ngct`</span>, <span class="string">`mapb`</span>, <span class="string">`ghichu`</span>, <span class="string">`madm`</span>)
+<span class="keyword">VALUES</span>(
+    <span class="string">'2025-02-PB01-13619'</span>,  <span class="comment">-- mact (CONCAT...)</span>
+    <span class="number">13619</span>,                  <span class="comment">-- manv (KHÔNG CÓ QUOTES!)</span>
+    <span class="string">'2025-02-15'</span>,          <span class="comment">-- ngct (DATE_ADD...)</span>
+    <span class="string">'PB01'</span>,                <span class="comment">-- mapb</span>
+    <span class="string">'2025-02-PB01-13619'</span>,  <span class="comment">-- ghichu</span>
+    <span class="string">'DM001'</span>                <span class="comment">-- madm</span>
+)
+                </div>
+                
+                <div class="alert alert-danger">
+                    <strong>🚨 LỖI NGHIÊM TRỌNG:</strong> <code>manv</code> KHÔNG CÓ QUOTES!
+                    <br><br>
+                    <strong>Code hiện tại:</strong><br>
+                    <code>VALUES(..., ".$rs['manv'].", ...)</code>
+                    <br><br>
+                    <strong>Nếu manv = '07-DVL':</strong><br>
+                    → SQL: <code>VALUES(..., 07-DVL, ...)</code><br>
+                    → MySQL hiểu: <code>07 - DVL</code> (phép trừ) → <strong>SYNTAX ERROR</strong>
+                    <br><br>
+                    <strong>Phải sửa thành:</strong><br>
+                    <code>VALUES(..., '".$rs['manv']."', ...)</code>
+                </div>
+                
+                <h3>Bước 4: INSERT detail record (bhld_ctctu)</h3>
+                <div class="code-block">
+<span class="keyword">INSERT INTO</span> <span class="string">`bhld_ctctu`</span>(<span class="string">`mact`</span>, <span class="string">`mavt`</span>, <span class="string">`sl`</span>, <span class="string">`ngnhan`</span>, <span class="string">`ngnhantt`</span>, <span class="string">`dmtg`</span>)
+<span class="keyword">VALUES</span>(
+    <span class="string">'2025-02-PB01-13619'</span>,  <span class="comment">-- mact (CONCAT...)</span>
+    <span class="number">101</span>,                   <span class="comment">-- mavt (từ $rsold['mavt'])</span>
+    <span class="number">0</span>,                     <span class="comment">-- sl = 0 (chưa nhận)</span>
+    <span class="string">'1911-11-11'</span>,         <span class="comment">-- ngnhan = default</span>
+    <span class="string">'1911-11-11'</span>,         <span class="comment">-- ngnhantt = default</span>
+    <span class="number">3</span>                      <span class="comment">-- dmtg (từ $rsold['dmtg'])</span>
+)
+                </div>
+                <p><strong>Ý nghĩa:</strong> Tạo sẵn dòng thiết bị ở kỳ sau với <code>sl=0</code> (chưa nhận)</p>
+                
+                <h3>Bước 5: Cập nhật ngày nhận cho record hiện tại</h3>
+                <div class="code-block">
+<span class="variable">$rsnew</span>[<span class="string">'ngnhan'</span>] = <span class="function">date</span>(<span class="string">'Y-m-d'</span>, <span class="function">strtotime</span>(<span class="variable">$rs</span>[<span class="string">'ngct'</span>]));
+<span class="comment">// '2024-11-15' → strtotime → timestamp → date('Y-m-d') → '2024-11-15'</span>
+
+<span class="variable">$rsnew</span>[<span class="string">'ngnhantt'</span>] = <span class="function">date</span>(<span class="string">'Y-m-d'</span>, <span class="function">strtotime</span>(<span class="variable">$rs</span>[<span class="string">'ngct'</span>].<span class="string">' + '</span>.<span class="variable">$rsold</span>[<span class="string">'dmtg'</span>].<span class="string">' month'</span>));
+<span class="comment">// '2024-11-15 + 3 month' → strtotime → date('Y-m-d') → '2025-02-15'</span>
+                </div>
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Giá trị</th>
+                        <th>Ý nghĩa</th>
+                    </tr>
+                    <tr>
+                        <td><code>ngnhan</code></td>
+                        <td>'2024-11-15'</td>
+                        <td>Ngày nhận thiết bị (kỳ hiện tại)</td>
+                    </tr>
+                    <tr>
+                        <td><code>ngnhantt</code></td>
+                        <td>'2025-02-15'</td>
+                        <td>Ngày hẹn trả (sau 3 tháng)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- VẤN ĐỀ VÀ GỢI Ý -->
+            <div class="section">
+                <h2><span class="icon">⚠️</span>Các Vấn Đề Phát Hiện</h2>
+                
+                <h3>1. Thiếu Quotes cho manv trong SQL</h3>
+                <div class="comparison">
+                    <div class="comparison-item comparison-before">
+                        <h4>❌ Code hiện tại (SAI)</h4>
+                        <div class="code-block">
+VALUES(..., <span class="variable">$rs</span>[<span class="string">'manv'</span>], ...)
+<span class="comment">// Nếu manv='07-DVL' → SQL: VALUES(..., 07-DVL, ...)</span>
+<span class="comment">// MySQL: 07 - DVL = ERROR</span>
+                        </div>
+                    </div>
+                    <div class="comparison-item comparison-after">
+                        <h4>✅ Phải sửa thành</h4>
+                        <div class="code-block">
+VALUES(..., <span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">"'</span>, ...)
+<span class="comment">// SQL: VALUES(..., '07-DVL', ...)</span>
+<span class="comment">// ✓ Chạy đúng</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>2. LPAD(manv,5,0) không phù hợp với manv có ký tự</h3>
+                <table>
+                    <tr>
+                        <th>manv gốc</th>
+                        <th>Sau LPAD(manv,5,0)</th>
+                        <th>Vấn đề</th>
+                    </tr>
+                    <tr>
+                        <td>'123'</td>
+                        <td>'00123' ✅</td>
+                        <td>OK</td>
+                    </tr>
+                    <tr>
+                        <td>'13619'</td>
+                        <td>'13619' ✅</td>
+                        <td>OK</td>
+                    </tr>
+                    <tr>
+                        <td>'07-DVL'</td>
+                        <td>'07-DVL' ⚠️</td>
+                        <td>Không đệm số 0 (length=6 > 5), nhưng format không nhất quán</td>
+                    </tr>
+                    <tr>
+                        <td>'NV001'</td>
+                        <td>'NV001' ⚠️</td>
+                        <td>Không đệm số 0 (length=5)</td>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-warning">
+                    <strong>Gợi ý:</strong> Nếu manv có thể chứa ký tự (07-DVL, NV001), nên:<br>
+                    1. <strong>Không dùng LPAD</strong> - Giữ nguyên manv như trong DB<br>
+                    2. Hoặc tăng length: <code>LPAD(manv, 10, 0)</code> để đủ chỗ<br>
+                    3. Hoặc tạo logic riêng: Chỉ LPAD nếu manv toàn số
+                </div>
+                
+                <h3>3. Inconsistency giữa Query đầu và INSERT</h3>
+                <table>
+                    <tr>
+                        <th>Vị trí</th>
+                        <th>Code</th>
+                        <th>Vấn đề</th>
+                    </tr>
+                    <tr>
+                        <td>Query SELECT (line 1137)</td>
+                        <td><code>LPAD(manv,5,0) as manv</code></td>
+                        <td>Đệm manv thành 5 ký tự</td>
+                    </tr>
+                    <tr>
+                        <td>INSERT master (line 1184)</td>
+                        <td><code>$rs['manv']</code> (không quote)</td>
+                        <td>Dùng manv đã LPAD, nhưng thiếu quotes</td>
+                    </tr>
+                    <tr>
+                        <td>INSERT mact (line 1183)</td>
+                        <td><code>LPAD($rs['manv'],5,0)</code></td>
+                        <td>LPAD lại lần nữa (duplicate)</td>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-info">
+                    <strong>Logic đúng nên là:</strong><br>
+                    - SELECT đã LPAD(manv,5,0) → <code>$rs['manv']</code> đã có format chuẩn<br>
+                    - INSERT không cần LPAD lại, chỉ cần dùng: <code>'".$rs['manv']."'</code>
+                </div>
+                
+                <h3>4. Không kiểm tra lỗi Execute()</h3>
+                <div class="code-block">
+<span class="function">Execute</span>(<span class="variable">$sql</span>);  <span class="comment">// Không check return value</span>
+                </div>
+                <p>Nên thêm:</p>
+                <div class="code-block">
+<span class="keyword">if</span>(!<span class="function">Execute</span>(<span class="variable">$sql</span>)) {
+    <span class="function">error_log</span>(<span class="string">"Failed to insert: "</span> . <span class="variable">$sql</span>);
+    <span class="keyword">return</span> <span class="keyword">FALSE</span>;  <span class="comment">// Hủy update</span>
+}
+                </div>
+            </div>
+
+            <!-- KHUYẾN NGHỊ SỬA LỖI -->
+            <div class="section">
+                <h2><span class="icon">🛠️</span>Khuyến Nghị Sửa Lỗi</h2>
+                
+                <h3>Sửa 1: Thêm quotes cho manv trong INSERT master</h3>
+                <div class="comparison">
+                    <div class="comparison-item comparison-before">
+                        <h4>Trước (Line ~1183-1190)</h4>
+                        <div class="code-block">
+VALUES(CONCAT(...),
+       <span class="variable">$rs</span>[<span class="string">'manv'</span>],
+       DATE_ADD(...),
+       ...)
+                        </div>
+                    </div>
+                    <div class="comparison-item comparison-after">
+                        <h4>Sau</h4>
+                        <div class="code-block">
+VALUES(CONCAT(...),
+       <span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'manv'</span>].<span class="string">"'</span>,
+       DATE_ADD(...),
+       ...)
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Sửa 2: Không LPAD lại manv trong CONCAT mact</h3>
+                <div class="comparison">
+                    <div class="comparison-item comparison-before">
+                        <h4>Trước</h4>
+                        <div class="code-block">
+CONCAT(date_format(...),<span class="string">'-'</span>,<span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"'</span>,<span class="string">'-'</span>,<span class="function">LPAD</span>(<span class="variable">$rs</span>[<span class="string">'manv'</span>],<span class="number">5</span>,<span class="number">0</span>))
+                        </div>
+                    </div>
+                    <div class="comparison-item comparison-after">
+                        <h4>Sau (Giữ nguyên manv)</h4>
+                        <div class="code-block">
+CONCAT(date_format(...),<span class="string">'-'</span>,<span class="string">'"</span>.<span class="variable">$rs</span>[<span class="string">'mapb'</span>].<span class="string">"'</span>,<span class="string">'-'</span>,<span class="variable">$rs</span>[<span class="string">'manv'</span>])
+                        </div>
+                        <p style="margin-top: 10px;"><strong>Lý do:</strong> Query SELECT đã LPAD rồi, không cần LPAD lại</p>
+                    </div>
+                </div>
+                
+                <h3>Sửa 3: Thêm error handling</h3>
+                <div class="code-block">
+<span class="variable">$result1</span> = <span class="function">Execute</span>(<span class="variable">$sql_master</span>);
+<span class="variable">$result2</span> = <span class="function">Execute</span>(<span class="variable">$sql_detail</span>);
+
+<span class="keyword">if</span>(!<span class="variable">$result1</span> || !<span class="variable">$result2</span>) {
+    <span class="function">error_log</span>(<span class="string">"[bhld_ctctu] Row_Updating failed for mact: "</span> . <span class="variable">$rsold</span>[<span class="string">'mact'</span>]);
+    <span class="keyword">return</span> <span class="keyword">FALSE</span>;  <span class="comment">// Cancel update</span>
+}
+                </div>
+            </div>
+
+            <!-- TỔNG KẾT -->
+            <div class="section">
+                <h2><span class="icon">📝</span>Tổng Kết</h2>
+                
+                <table>
+                    <tr>
+                        <th style="width: 30%;">Khía cạnh</th>
+                        <th>Đánh giá</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Logic nghiệp vụ</strong></td>
+                        <td>
+                            <span class="badge badge-success">Tốt</span>
+                            <p style="margin-top: 10px;">Tự động tạo chứng từ kỳ sau khi nhận thiết bị, xóa khi trả lại → Logic đúng</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>SQL Syntax</strong></td>
+                        <td>
+                            <span class="badge badge-danger">Lỗi nghiêm trọng</span>
+                            <p style="margin-top: 10px;">Thiếu quotes cho manv → Fail với manv có ký tự (07-DVL)</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data consistency</strong></td>
+                        <td>
+                            <span class="badge badge-warning">Cần cải thiện</span>
+                            <p style="margin-top: 10px;">LPAD duplicate, không consistent với format manv mới</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Error handling</strong></td>
+                        <td>
+                            <span class="badge badge-warning">Thiếu</span>
+                            <p style="margin-top: 10px;">Không check Execute() return value</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance</strong></td>
+                        <td>
+                            <span class="badge badge-info">Chấp nhận được</span>
+                            <p style="margin-top: 10px;">Query đơn giản, không có N+1 query</p>
+                        </td>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-success">
+                    <strong>✅ Hành động cần làm ngay:</strong><br>
+                    1. <strong>Thêm quotes:</strong> <code>VALUES(..., '".$rs['manv']."', ...)</code><br>
+                    2. <strong>Xóa LPAD duplicate:</strong> Dùng <code>$rs['manv']</code> trực tiếp trong CONCAT<br>
+                    3. <strong>Test:</strong> Với manv = '07-DVL, Phan Trường Giang' (sau extract = '07-DVL')<br>
+                    4. <strong>Thêm error log:</strong> Để catch lỗi INSERT nếu có
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
