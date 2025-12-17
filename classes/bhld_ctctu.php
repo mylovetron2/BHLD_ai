@@ -1135,16 +1135,32 @@ class bhld_ctctu extends DbTable
 		// To cancel, set return value to FALSE
 		//$rs = ExecuteRow("SELECT *,Date_Format(ngct,'%Y-%m-%d') as thang FROM bhld_ctu WHERE mact='".$rsold['mact']."'");
 
-		$rs = ExecuteRow("SELECT LPAD(manv,5,0) as manv,mact,madm,mapb,ghichu,ngct,Date_Format(ngct,'%Y-%m-%d') as thang FROM bhld_ctu WHERE mact='".$rsold['mact']."'");
+		// Lấy manv gốc (không LPAD), sẽ format đúng trong PHP
+		$rs = ExecuteRow("SELECT manv,mact,madm,mapb,ghichu,ngct,Date_Format(ngct,'%Y-%m-%d') as thang FROM bhld_ctu WHERE mact='".$rsold['mact']."'");
+		
+		// DEBUG: Log thông tin để kiểm tra
+		error_log("=== DEBUG Row_Updating ===");
+		error_log("rsold[mact]: " . $rsold['mact']);
+		error_log("rsold[sl]: " . $rsold['sl']);
+		error_log("rsnew[sl]: " . $rsnew['sl']);
+		error_log("rsold[dmtg]: " . $rsold['dmtg']);
+		error_log("rs[ngct]: " . ($rs ? $rs['ngct'] : 'NULL'));
+		error_log("rs[mapb]: " . ($rs ? $rs['mapb'] : 'NULL'));
+		error_log("rs[manv]: " . ($rs ? $rs['manv'] : 'NULL'));
+		
 		if($rsnew['sl']==0 && $rsold['sl']!=0)       // truong hop sửa từ 1 thanh 0
 		{
 			$rsnew['ngnhan']='1911-11-11';
 			$rsnew['ngnhantt']='1911-11-11';
 
-			// Delete mact và mã vật tư trong bhld_cttu
-			//$sql="DELETE FROM `bhld_ctctu` WHERE mact=CONCAT(date_format(DATE_ADD('".$rs['ngct']."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-',LPAD(".$rs['manv'].",5,0)"
+			// Format manv đúng cho DELETE query
+			$manv_formatted = $rs['manv'];
+			if(is_numeric($rs['manv']) && strlen($rs['manv'])==4) {
+				$manv_formatted = '0'.$rs['manv'];
+			}
 
-			$sql="DELETE FROM `bhld_ctctu` WHERE mact=CONCAT(date_format(DATE_ADD('".$rs['ngct']."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-',LPAD('".$rs['manv']."',5,0)"
+			// Delete mact và mã vật tư trong bhld_ctctu
+			$sql="DELETE FROM `bhld_ctctu` WHERE mact=CONCAT(date_format(DATE_ADD('".$rs['ngct']."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-','".$manv_formatted."')"
 			.") and mavt=".$rsold['mavt'];
 			Execute($sql);
 		}
@@ -1163,31 +1179,57 @@ class bhld_ctctu extends DbTable
 				$rsnew['ngnhan'] = $ngaynhan;
 				$rsnew['ngnhantt'] = $ngnhantt;
 
-				// 2. TẠO CHỨNG TỪ KỲ SAU (dùng ngày từ session nếu có, không thì dùng ngày master)
-				if(isset($_SESSION['ngaynhan']) && $_SESSION['ngaynhan']!=''){
-
-					// Convert session date: dd/mm/yyyy → yyyy-mm-dd
-					$ngaytemp=explode('/',$_SESSION['ngaynhan']);
-					$ngaynhan_future=$ngaytemp[2].'-'.$ngaytemp[1].'-'.$ngaytemp[0];
-				} else {
-
-					// Nếu không có session, dùng ngày từ master
-					$ngaynhan_future = $rs['ngct'];
+				// 2. TẠO CHỨNG TỪ KỲ SAU
+				// LUÔN dùng ngày từ master, KHÔNG dùng session (session có thể lưu giá trị cũ)
+				$ngaynhan_future = $rs['ngct'];
+				
+				// DEBUG: Log session để kiểm tra
+				if(isset($_SESSION['ngaynhan'])) {
+					error_log("WARNING: Session ngaynhan tồn tại: " . $_SESSION['ngaynhan'] . " (KHÔNG dùng)");
 				}
+				
+				// Code cũ (dùng session - ĐÃ VÔ HIỆU HÓA):
+				// if(isset($_SESSION['ngaynhan']) && $_SESSION['ngaynhan']!=''){
+				//     $ngaytemp=explode('/',$_SESSION['ngaynhan']);
+				//     $ngaynhan_future=$ngaytemp[2].'-'.$ngaytemp[1].'-'.$ngaytemp[0];
+				// } else {
+				//     $ngaynhan_future = $rs['ngct'];
+				// }
+
+				// Format manv đúng: chỉ thêm số 0 khi là số thuần và có 4 chữ số
+				$manv_formatted = $rs['manv'];
+				if(is_numeric($rs['manv']) && strlen($rs['manv'])==4) {
+					$manv_formatted = '0'.$rs['manv'];  // VD: '1234' → '01234'
+				}
+				// Với '17542' (5 chữ số) hoặc '08-DVL' (có ký tự) → giữ nguyên
+
+				// DEBUG: Log tính toán kỳ sau
+				error_log("=== Tạo chứng từ kỳ sau ===");
+				error_log("ngaynhan_future: " . $ngaynhan_future);
+				error_log("rsold[dmtg]: " . $rsold['dmtg']);
+				error_log("rs[mapb]: " . $rs['mapb']);
+				error_log("manv_formatted: " . $manv_formatted);
+				
+				// Tính mact kỳ sau
+				$ngct_ky_sau = date('Y-m-d', strtotime($ngaynhan_future.' + '.$rsold['dmtg'].' month'));
+				$mact_ky_sau = date('Y-m', strtotime($ngct_ky_sau)).'-'.$rs['mapb'].'-'.$manv_formatted;
+				error_log("ngct_ky_sau (calculated): " . $ngct_ky_sau);
+				error_log("mact_ky_sau (calculated): " . $mact_ky_sau);
 
 				// INSERT master record cho kỳ kế tiếp
 				$sql="INSERT IGNORE INTO `bhld_ctu`(`mact`, `manv`, `ngct`, `mapb`, `ghichu`, `madm`)
-					  VALUES(CONCAT(date_format(DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-',LPAD('".$rs['manv']."',5,0)),
+					  VALUES(CONCAT(date_format(DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-','".$manv_formatted."'),
 					 '".$rs['manv']."',
 					 DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'"
 					 .$rs['mapb']."','"
 					 .$rs['ghichu']."','"
 					 .$rs['madm']."')";
+					 error_log("SQL INSERT master: " . $sql);
 					 Execute($sql);
 
 				// INSERT detail record cho kỳ kế tiếp (sl=0, chưa nhận)
 				$sql="INSERT INTO `bhld_ctctu`(`mact`, `mavt`,`sl`,`ngnhan`,`ngnhantt`,`dmtg`)
-		 		 	  VALUES(CONCAT(date_format(DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-',LPAD('".$rs['manv']."',5,0)),
+		 		 	  VALUES(CONCAT(date_format(DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-','".$manv_formatted."'),
 					 ".$rsold['mavt'].",0,'1911-11-11','1911-11-11',
 					 ".$rsold['dmtg']
 					 .")";

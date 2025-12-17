@@ -1218,13 +1218,16 @@ class bhld_ctu extends DbTable
 		$rs = ExecuteRow("SELECT mapb FROM `bhld_nhanvien` WHERE manv='".$manv_only."'");
 		$old_date=explode('-',$rsnew['ngct']);
 		//Logic tạo và thêm mact
-		if(strlen($manv_only)==4)
+		// Chỉ thêm số 0 khi mã là số thuần và có 4 chữ số
+		// VD: "1234" → "01234", nhưng "99-DVL" → giữ nguyên "99-DVL"
+		if(is_numeric($manv_only) && strlen($manv_only)==4)
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-0'.$manv_only;
 		else
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-'.$manv_only;
 
 		/*
-		if(strlen($rsnew['manv'])==4)
+		// Code cũ - Đã sửa thành is_numeric() && strlen()==4
+		if(is_numeric($rsnew['manv']) && strlen($rsnew['manv'])==4)
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-0'.$rsnew['manv'];
 		else
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-'.$rsnew['manv'];
@@ -1262,9 +1265,10 @@ class bhld_ctu extends DbTable
 		//Insert detail
 
 		/*
+		// Code cũ - Đã sửa thành is_numeric() && strlen()==4
 		$rs = ExecuteRow("SELECT mapb FROM `bhld_nhanvien` WHERE manv=".$rsnew['manv']);
 		$old_date=explode('-',$rsnew['ngct']);
-		if(strlen($rsnew['manv'])==4)
+		if(is_numeric($rsnew['manv']) && strlen($rsnew['manv'])==4)
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-0'.$rsnew['manv'];
 		else
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-'.$rsnew['manv'];
@@ -1298,7 +1302,8 @@ class bhld_ctu extends DbTable
 		/*
 		$rs = ExecuteRow("SELECT mapb FROM `bhld_nhanvien` WHERE manv=".$rsnew['manv']);
 		$old_date=explode('-',$rsnew['ngct']);
-		if(strlen($rsnew['manv'])==4)
+		// Chỉ thêm số 0 khi mã là số thuần và có 4 chữ số
+		if(is_numeric($rsnew['manv']) && strlen($rsnew['manv'])==4)
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-0'.$rsnew['manv'];
 		else
 			$new_mact=$old_date[0].'-'.$old_date[1].'-'.$rs['mapb'].'-'.$rsnew['manv'];

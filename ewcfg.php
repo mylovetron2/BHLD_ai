@@ -161,7 +161,7 @@ $CONFIG = [
 
 	// General
 	"UNFORMAT_YEAR" => 50, // Unformat year
-	"RANDOM_KEY" => 'fYk9uF5f9EoVXqYf', // Random key for encryption
+	"RANDOM_KEY" => 'f5MH2VcCUqqsZu2c', // Random key for encryption
 	"ENCRYPTION_KEY" => '', // Encryption key for data protection
 	"PROJECT_STYLESHEET_FILENAME" => "css/projectBHLD.css", // Project stylesheet file name
 	"PROJECT_CHARSET" => "utf-8", // Project charset
@@ -218,7 +218,10 @@ $CONFIG = [
 
 	// Database connection info
 	"CONNECTION_INFO" => [
-		"DB" => ["id" => "DB", "type" => "MYSQL", "qs" => "`", "qe" => "`", "host" => "localhost", "port" => 3306, "user" => "root", "pass" => "", "db" => "diavatly_ltd"]
+		"DB" => ["id" => "DB", "type" => "MYSQL", "qs" => "`", "qe" => "`", "host" => "localhost", "port" => "3306", "user" => "diavatly_ltd", "pass" => "cntt2019", "db" => "diavatly_ltd"]
+	],
+	"PRODUCTION_CONNECTION_INFO" => [
+		"DB" => ["id" => "DB", "type" => "MYSQL", "qs" => "`", "qe" => "`", "host" => "localhost", "port" => "3306", "user" => "diavatly_ltd", "pass" => "cntt2019", "db" => "diavatly_ltd"]
 	],
 
 	// Database error function
@@ -398,7 +401,7 @@ $CONFIG = [
 	"ENCRYPT_FILE_PATH" => TRUE, // Encrypt file path
 	"MAX_FILE_SIZE" => 2000000, // Max file size
 	"MAX_FILE_COUNT" => 0, // Max file count
-	"THUMBNAIL_DEFAULT_WIDTH" => 0, // Thumbnail default width
+	"THUMBNAIL_DEFAULT_WIDTH" => 100, // Thumbnail default width
 	"THUMBNAIL_DEFAULT_HEIGHT" => 0, // Thumbnail default height
 	"UPLOADED_FILE_MODE" => 0666, // Uploaded file mode
 	"USER_UPLOAD_TEMP_PATH" => "", // User upload temp path (relative to app root) e.g. "tmp/"
@@ -987,7 +990,7 @@ $CONFIG = [
 	"COOKIE_CONSENT_BUTTON_CLASS" => "btn btn-dark btn-sm", // CSS class name for cookie consent buttons
 	"COOKIE_EXPIRY_TIME" => time() + 365*24*60*60, // Change cookie expiry time here
 	"COOKIE_HTTP_ONLY" => TRUE,
-	"COOKIE_SECURE" => "FALSE",
+	"COOKIE_SECURE" => FALSE,
 	"COOKIE_SAMESITE" => "Lax",
 
 	// Mime type

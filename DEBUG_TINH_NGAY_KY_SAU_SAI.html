@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>🔍 Debug: Tính Ngày Kỳ Sau Sai</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #dc3545; text-align: center; margin-bottom: 30px; }
+        .alert { padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 5px solid; }
+        .alert-danger { background: #f8d7da; border-color: #721c24; color: #721c24; }
+        .alert-success { background: #d4edda; border-color: #155724; color: #155724; }
+        .alert-warning { background: #fff3cd; border-color: #856404; color: #856404; }
+        .alert-info { background: #d1ecf1; border-color: #0c5460; color: #0c5460; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        th { background: linear-gradient(135deg, #dc3545 0%, #c62828 100%); color: white; padding: 15px; text-align: left; font-weight: 600; }
+        td { padding: 12px; border-bottom: 1px solid #dee2e6; background: white; }
+        tr:hover td { background: #f8f9fa; }
+        .code { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; margin: 10px 0; line-height: 1.8; }
+        .highlight-bad { background: #f8d7da; padding: 5px 10px; border-radius: 4px; font-weight: bold; border: 2px solid #dc3545; }
+        .highlight-good { background: #d4edda; padding: 5px 10px; border-radius: 4px; font-weight: bold; border: 2px solid #28a745; }
+        .section { background: #f8f9fa; padding: 25px; border-radius: 15px; margin: 25px 0; border-left: 5px solid #dc3545; }
+        ol li { margin: 15px 0; }
+        .badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.85em; font-weight: bold; }
+        .badge-danger { background: #dc3545; color: white; }
+        .badge-success { background: #28a745; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug: Vấn Đề Tính Ngày Kỳ Sau Sai</h1>
+        
+        <div class="alert alert-danger">
+            <h2>❌ Vấn Đề Hiện Tại</h2>
+            <table>
+                <tr>
+                    <th>Thông tin</th>
+                    <th>Giá trị</th>
+                </tr>
+                <tr>
+                    <td><strong>mact hiện tại</strong></td>
+                    <td><span class="highlight-good">2025-12-P09-99-DVL</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Hành động</strong></td>
+                    <td>Chuyển sl: 0 → 1</td>
+                </tr>
+                <tr>
+                    <td><strong>Định mức</strong></td>
+                    <td>4 tháng</td>
+                </tr>
+                <tr>
+                    <td><strong>mact kỳ sau (ĐÚNG)</strong></td>
+                    <td><span class="highlight-good">2026-04-P09-99-DVL</span> (2025-12 + 4 tháng)</td>
+                </tr>
+                <tr>
+                    <td><strong>mact kỳ sau (THỰC TẾ - SAI)</strong></td>
+                    <td><span class="highlight-bad">2028-04-P03-99-DVL</span></td>
+                </tr>
+            </table>
+            
+            <h3 style="margin-top: 20px;">Phân tích lỗi:</h3>
+            <ul>
+                <li>❌ <strong>Năm:</strong> 2028 (sai 2 năm, đáng lẽ là 2026)</li>
+                <li>✓ <strong>Tháng:</strong> 04 (đúng, 12 + 4 = 16 → tràn sang năm sau thành 04)</li>
+                <li>❌ <strong>Phòng ban:</strong> P03 (sai, đáng lẽ là P09)</li>
+                <li>✓ <strong>Mã NV:</strong> 99-DVL (đúng)</li>
+            </ul>
+        </div>
+        
+        <div class="section">
+            <h2>🔍 Các Nguyên Nhân Có Thể</h2>
+            
+            <h3>1. Query SELECT lấy sai master record</h3>
+            <p><strong>Giả thuyết:</strong> Query SELECT từ bhld_ctu với mact='2025-12-P09-99-DVL' trả về record SAI</p>
+            <div class="code">
+$rs = ExecuteRow("SELECT manv,mact,madm,mapb,ghichu,ngct,... <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FROM bhld_ctu <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE mact='<strong>2025-12-P09-99-DVL</strong>'");
+            </div>
+            <p><strong>Kết quả có thể:</strong></p>
+            <ul>
+                <li>$rs['ngct'] = '2024-04-XX' (record cũ hơn?) → 2024-04 + 4 tháng = 2024-08 (vẫn chưa khớp)</li>
+                <li>$rs['mapb'] = 'P03' (phòng ban khác?) → Giải thích tại sao ra P03 thay vì P09</li>
+            </ul>
+            
+            <h3>2. $rsold['dmtg'] không phải là 4</h3>
+            <p><strong>Giả thuyết:</strong> Giá trị dmtg bị sai, không phải 4 tháng</p>
+            <ul>
+                <li>Nếu dmtg = 28 tháng → 2025-12 + 28 = 2028-04 <span class="badge badge-danger">KHỚP!</span></li>
+            </ul>
+            
+            <h3>3. $ngaynhan_future bị lấy sai</h3>
+            <p><strong>Giả thuyết:</strong> Biến $ngaynhan_future không phải là '2025-12-XX'</p>
+            <div class="code">
+if(isset($_SESSION['ngaynhan']) && $_SESSION['ngaynhan']!='') {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;$ngaynhan_future = ...; // Từ session<br>
+} else {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;$ngaynhan_future = $rs['ngct']; // Từ master<br>
+}
+            </div>
+            <ul>
+                <li>Nếu session có giá trị sai → ngaynhan_future sai</li>
+                <li>Nếu $rs['ngct'] từ record khác → ngaynhan_future sai</li>
+            </ul>
+        </div>
+        
+        <div class="alert alert-warning">
+            <h2>🔧 Đã Thêm Logging Code</h2>
+            <p>Tôi đã thêm logging vào file <code>classes/bhld_ctctu.php</code> để debug:</p>
+            
+            <h3>Các biến được log:</h3>
+            <ul>
+                <li><code>rsold[mact]</code> - mact của record detail hiện tại</li>
+                <li><code>rsold[sl]</code> - Số lượng cũ</li>
+                <li><code>rsnew[sl]</code> - Số lượng mới</li>
+                <li><code>rsold[dmtg]</code> - Định mức thời gian</li>
+                <li><code>rs[ngct]</code> - Ngày chứng từ từ master</li>
+                <li><code>rs[mapb]</code> - Mã phòng ban từ master</li>
+                <li><code>rs[manv]</code> - Mã nhân viên từ master</li>
+                <li><code>ngaynhan_future</code> - Ngày dùng để tính kỳ sau</li>
+                <li><code>ngct_ky_sau</code> - Ngày chứng từ kỳ sau (calculated)</li>
+                <li><code>mact_ky_sau</code> - mact kỳ sau (calculated)</li>
+                <li><code>SQL INSERT master</code> - Câu SQL INSERT thực tế</li>
+            </ul>
+        </div>
+        
+        <div class="alert alert-info">
+            <h2>📋 Hướng Dẫn Kiểm Tra</h2>
+            
+            <h3>Bước 1: Thực hiện thao tác cập nhật</h3>
+            <ol>
+                <li>Mở trang chi tiết chứng từ <code>2025-12-P09-99-DVL</code></li>
+                <li>Sửa sl từ 0 → 1</li>
+                <li>Click Save</li>
+            </ol>
+            
+            <h3>Bước 2: Kiểm tra PHP error log</h3>
+            <p><strong>Vị trí log file:</strong> (tùy cấu hình PHP)</p>
+            <ul>
+                <li>XAMPP Windows: <code>C:\xampp\php\logs\php_error_log</code></li>
+                <li>Hoặc: <code>C:\xampp\apache\logs\error.log</code></li>
+                <li>Hoặc: Xem trong phpinfo() → error_log</li>
+            </ul>
+            
+            <h3>Bước 3: Tìm log debug</h3>
+            <p>Tìm dòng bắt đầu bằng:</p>
+            <div class="code">
+=== DEBUG Row_Updating ===
+            </div>
+            
+            <h3>Bước 4: Gửi cho tôi thông tin log</h3>
+            <p>Copy toàn bộ log từ dòng "=== DEBUG Row_Updating ===" đến "SQL INSERT master" và gửi cho tôi</p>
+        </div>
+        
+        <div class="section">
+            <h2>🧮 Phân Tích Toán Học</h2>
+            
+            <h3>Nếu kết quả là 2028-04:</h3>
+            <table>
+                <tr>
+                    <th>Giả thiết</th>
+                    <th>Công thức</th>
+                    <th>Kết quả</th>
+                    <th>Khớp?</th>
+                </tr>
+                <tr>
+                    <td>dmtg = 4 tháng</td>
+                    <td>2025-12 + 4</td>
+                    <td>2026-04</td>
+                    <td><span class="badge badge-danger">❌ KHÔNG</span></td>
+                </tr>
+                <tr>
+                    <td>dmtg = 28 tháng</td>
+                    <td>2025-12 + 28</td>
+                    <td>2028-04</td>
+                    <td><span class="badge badge-success">✅ KHỚP</span></td>
+                </tr>
+                <tr>
+                    <td>ngct = 2026-04, dmtg = 24</td>
+                    <td>2026-04 + 24</td>
+                    <td>2028-04</td>
+                    <td><span class="badge badge-success">✅ KHỚP</span></td>
+                </tr>
+            </table>
+            
+            <h3>Nếu mapb ra P03 thay vì P09:</h3>
+            <p><strong>→ Chứng tỏ đang lấy thông tin từ record master KHÁC, không phải từ mact='2025-12-P09-99-DVL'</strong></p>
+        </div>
+        
+        <div class="alert alert-success">
+            <h2>✅ Giải Pháp Tạm Thời</h2>
+            
+            <h3>Kiểm tra dữ liệu trong DB:</h3>
+            <div class="code">
+-- Kiểm tra master record hiện tại<br>
+SELECT * FROM bhld_ctu WHERE mact='2025-12-P09-99-DVL';<br>
+<br>
+-- Kiểm tra detail record<br>
+SELECT * FROM bhld_ctctu WHERE mact='2025-12-P09-99-DVL';<br>
+<br>
+-- Kiểm tra xem có record nào khác với manv='99-DVL'<br>
+SELECT * FROM bhld_ctu WHERE manv='99-DVL' ORDER BY ngct DESC;
+            </div>
+            
+            <h3>Sau khi có log, tôi sẽ:</h3>
+            <ol>
+                <li>Xác định chính xác nguyên nhân (dmtg sai? ngct sai? mapb sai?)</li>
+                <li>Sửa logic để lấy đúng thông tin</li>
+                <li>Test lại với dữ liệu của bạn</li>
+            </ol>
+        </div>
+        
+    </div>
+</body>
+</html>
