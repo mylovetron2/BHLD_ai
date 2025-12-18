@@ -1160,8 +1160,9 @@ class bhld_ctctu extends DbTable
 			}
 
 			// Delete mact và mã vật tư trong bhld_ctctu
+			//Ghi chú thêm - Chỉ xóa trong detail thì master vẫn ko hiện
 			$sql="DELETE FROM `bhld_ctctu` WHERE mact=CONCAT(date_format(DATE_ADD('".$rs['ngct']."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-','".$manv_formatted."')"
-			.") and mavt=".$rsold['mavt'];
+			." AND mavt=".$rsold['mavt'];
 			Execute($sql);
 		}
 		else if($rsnew['sl']==0 && $rsold['sl']==0)  // truong hop sửa từ 0 thanh 0
