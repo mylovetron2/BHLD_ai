@@ -1171,31 +1171,42 @@ class bhld_ctctu extends DbTable
 		else if($rsnew['sl']==1 && $rsold['sl']==1)  // truong hop sửa từ 1 thanh 1
 		{
 		}
-		else                                         // truong hop sửa từ 1 thanh 0
+		else                                         // truong hop sửa từ 0 thành 1 (nhận thiết bị)
 		{
 
-				// 1. CẬP NHẬT NGÀY NHẬN CHO RECORD HIỆN TẠI (luôn chạy, không phụ thuộc session)
-				$ngaynhan = $rs['ngct'];  // Lấy ngày từ master record
+				// 1. CẬP NHẬT NGÀY NHẬN CHO RECORD HIỆN TẠI
+				// Ưu tiên: ngày được chọn trong combobox > ngày trong $rsnew['ngnhan'] > ngày chứng từ
+				
+				// Kiểm tra nếu user đã chọn ngày trong form/combobox
+				if(!empty($rsnew['ngnhan']) && $rsnew['ngnhan'] != '1911-11-11') {
+					$ngaynhan = $rsnew['ngnhan'];  // Dùng ngày user đã chọn
+					error_log("Dùng ngày nhận từ form: " . $ngaynhan);
+				} 
+				// Kiểm tra session (code cũ có dùng session)
+				else if(isset($_SESSION['ngaynhan']) && $_SESSION['ngaynhan'] != '') {
+					$ngaytemp = explode('/',$_SESSION['ngaynhan']);
+					$ngaynhan = $ngaytemp[2].'-'.$ngaytemp[1].'-'.$ngaytemp[0];  // Chuyển từ dd/mm/yyyy sang yyyy-mm-dd
+					error_log("Dùng ngày nhận từ session: " . $ngaynhan);
+				}
+				// Fallback: dùng ngày chứng từ
+				else {
+					$ngaynhan = $rs['ngct'];  // Lấy ngày từ master record
+					error_log("Dùng ngày nhận từ ngct (master): " . $ngaynhan);
+				}
+				
 				$ngnhantt = date('Y-m-d', strtotime($ngaynhan.' + '.$rsold['dmtg'].' month'));
 				$rsnew['ngnhan'] = $ngaynhan;
 				$rsnew['ngnhantt'] = $ngnhantt;
 
 				// 2. TẠO CHỨNG TỪ KỲ SAU
-				// LUÔN dùng ngày từ master, KHÔNG dùng session (session có thể lưu giá trị cũ)
-				$ngaynhan_future = $rs['ngct'];
+				// Dùng $ngnhantt (ngày hẹn trả) làm ngày chứng từ cho kỳ sau
+				// Đảm bảo mã chứng từ kỳ sau trùng với tháng của ngày nhận tiếp theo
+				$ngct_ky_sau = $ngnhantt;  // Ngày chứng từ kỳ sau = Ngày hẹn trả kỳ hiện tại
 				
 				// DEBUG: Log session để kiểm tra
 				if(isset($_SESSION['ngaynhan'])) {
 					error_log("WARNING: Session ngaynhan tồn tại: " . $_SESSION['ngaynhan'] . " (KHÔNG dùng)");
 				}
-				
-				// Code cũ (dùng session - ĐÃ VÔ HIỆU HÓA):
-				// if(isset($_SESSION['ngaynhan']) && $_SESSION['ngaynhan']!=''){
-				//     $ngaytemp=explode('/',$_SESSION['ngaynhan']);
-				//     $ngaynhan_future=$ngaytemp[2].'-'.$ngaytemp[1].'-'.$ngaytemp[0];
-				// } else {
-				//     $ngaynhan_future = $rs['ngct'];
-				// }
 
 				// Format manv đúng: chỉ thêm số 0 khi là số thuần và có 4 chữ số
 				$manv_formatted = $rs['manv'];
@@ -1204,24 +1215,24 @@ class bhld_ctctu extends DbTable
 				}
 				// Với '17542' (5 chữ số) hoặc '08-DVL' (có ký tự) → giữ nguyên
 
+				// Tính mact kỳ sau từ ngct_ky_sau (đã = ngnhantt)
+				$mact_ky_sau = date('Y-m', strtotime($ngct_ky_sau)).'-'.$rs['mapb'].'-'.$manv_formatted;
+				
 				// DEBUG: Log tính toán kỳ sau
 				error_log("=== Tạo chứng từ kỳ sau ===");
-				error_log("ngaynhan_future: " . $ngaynhan_future);
-				error_log("rsold[dmtg]: " . $rsold['dmtg']);
-				error_log("rs[mapb]: " . $rs['mapb']);
+				error_log("ngnhan (kỳ hiện tại): " . $ngaynhan);
+				error_log("ngnhantt (kỳ hiện tại): " . $ngnhantt);
+				error_log("ngct_ky_sau: " . $ngct_ky_sau);
+				error_log("mact_ky_sau: " . $mact_ky_sau);
+				error_log("dmtg: " . $rsold['dmtg']);
+				error_log("mapb: " . $rs['mapb']);
 				error_log("manv_formatted: " . $manv_formatted);
-				
-				// Tính mact kỳ sau
-				$ngct_ky_sau = date('Y-m-d', strtotime($ngaynhan_future.' + '.$rsold['dmtg'].' month'));
-				$mact_ky_sau = date('Y-m', strtotime($ngct_ky_sau)).'-'.$rs['mapb'].'-'.$manv_formatted;
-				error_log("ngct_ky_sau (calculated): " . $ngct_ky_sau);
-				error_log("mact_ky_sau (calculated): " . $mact_ky_sau);
 
 				// INSERT master record cho kỳ kế tiếp
 				$sql="INSERT IGNORE INTO `bhld_ctu`(`mact`, `manv`, `ngct`, `mapb`, `ghichu`, `madm`)
-					  VALUES(CONCAT(date_format(DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-','".$manv_formatted."'),
+					  VALUES('".$mact_ky_sau."',
 					 '".$rs['manv']."',
-					 DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'"
+					 '".$ngct_ky_sau."','"
 					 .$rs['mapb']."','"
 					 .$rs['ghichu']."','"
 					 .$rs['madm']."')";
@@ -1230,7 +1241,7 @@ class bhld_ctctu extends DbTable
 
 				// INSERT detail record cho kỳ kế tiếp (sl=0, chưa nhận)
 				$sql="INSERT INTO `bhld_ctctu`(`mact`, `mavt`,`sl`,`ngnhan`,`ngnhantt`,`dmtg`)
-		 		 	  VALUES(CONCAT(date_format(DATE_ADD('".$ngaynhan_future."',INTERVAL ".$rsold['dmtg']." MONTH),'%Y-%m'),'-','".$rs['mapb']."','-','".$manv_formatted."'),
+		 		 	  VALUES('".$mact_ky_sau."',
 					 ".$rsold['mavt'].",0,'1911-11-11','1911-11-11',
 					 ".$rsold['dmtg']
 					 .")";
